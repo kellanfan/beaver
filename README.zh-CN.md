@@ -5,7 +5,7 @@
 <p align="center"><em>轻量、旁路运行的 AI 策略决策面 —— 不代理流量，只出裁决。</em></p>
 
 <p align="center">
-  <a href="https://gitee.com/icyfankai/beaver"><img src="https://img.shields.io/badge/Beaver-v0.1.0-2f7d6f?style=flat-square" alt="version"></a>
+  <a href="https://gitee.com/kellanfan/beaver"><img src="https://img.shields.io/badge/Beaver-v0.1.0-2f7d6f?style=flat-square" alt="version"></a>
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="license"></a>
   <img src="https://img.shields.io/badge/Go-1.22%2B-00ADD8?style=flat-square&logo=go" alt="Go 1.22+">
   <img src="https://img.shields.io/badge/OPA-1.23-5c4ee5?style=flat-square" alt="OPA 1.23">
@@ -13,7 +13,7 @@
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs welcome"></a>
 </p>
 
-**源码**：[GitHub（主仓库）](https://github.com/kellanfan/beaver) · [Gitee（镜像）](https://gitee.com/icyfankai/beaver) · **贡献指南**：[CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) · **API 契约**：[openapi.yaml](openapi.yaml)
+**源码**：[GitHub（主仓库）](https://github.com/kellanfan/beaver) · [Gitee（镜像）](https://gitee.com/kellanfan/beaver) · **贡献指南**：[CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) · **API 契约**：[openapi.yaml](openapi.yaml)
 
 ---
 
@@ -62,7 +62,7 @@ Beaver 不代理流量、不转发 SSE、不碰请求字节流，也不自己实
 # GitHub（主仓库，推荐）
 git clone https://github.com/kellanfan/beaver.git
 # 若 GitHub 访问受限，可用 Gitee 镜像
-git clone https://gitee.com/icyfankai/beaver.git
+git clone https://gitee.com/kellanfan/beaver.git
 cd beaver
 make compose-up          # docker compose up -d --build，起 beaver+postgres+redis+opa
 curl -s localhost:8080/healthz
@@ -205,9 +205,9 @@ git push origin feat/your-feature
 
 | 角色 | 贡献者 |
 |------|--------|
-| 维护者 | [@icyfankai](https://gitee.com/icyfankai) |
+| 维护者 | [@kellanfan](https://gitee.com/kellanfan) |
 
-感谢每一位提交 issue、PR 或改进文档的人。完整列表见 [Gitee 贡献者页面](https://gitee.com/icyfankai/beaver/graphs/contributors)。提交 PR 时欢迎把自己加进上表。
+感谢每一位提交 issue、PR 或改进文档的人。完整列表见 [Gitee 贡献者页面](https://gitee.com/kellanfan/beaver/graphs/contributors)。提交 PR 时欢迎把自己加进上表。
 
 ## 致谢
 
