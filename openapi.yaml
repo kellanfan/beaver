@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: Beaver API
+  version: 0.1.0
+  description: Lightweight sidecar AI policy decision plane. Decisions only; no traffic proxying.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/decide:
+    post:
+      summary: Evaluate a request and return a routing decision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideRequest"
+      responses:
+        "200":
+          description: Decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecideResponse"
+        "400":
+          description: Bad request (invalid params or forbidden PII field)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Policy engine unavailable in closed fail-mode
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/audit:
+    get:
+      summary: Query decision log (summaries only, no request bodies)
+      parameters:
+        - {name: user_id, in: query, schema: {type: string}}
+        - {name: dept, in: query, schema: {type: string}}
+        - {name: decision_id, in: query, schema: {type: string}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: to, in: query, schema: {type: string, format: date-time}}
+        - {name: limit, in: query, schema: {type: integer, default: 100}}
+      responses:
+        "200":
+          description: Audit records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: {type: integer}
+                  records:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditRecord"
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: ok}
+  /readyz:
+    get:
+      summary: Readiness probe (backend checks)
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Not ready
+components:
+  schemas:
+    Subject:
+      type: object
+      required: [user_id]
+      properties:
+        user_id: {type: string}
+        dept: {type: string}
+        role: {type: string}
+    DecideRequest:
+      type: object
+      required: [subject, task_type]
+      properties:
+        subject: {$ref: "#/components/schemas/Subject"}
+        task_type: {type: string, enum: [chat, summarize, code, rag, agent, generate]}
+        data_level: {type: string, enum: [public, internal, confidential, secret], default: internal}
+        model_hint: {type: string}
+        budget_left: {type: number, default: 0}
+        latency_sla: {type: string, enum: [realtime, interactive, batch], default: interactive}
+        useful_hint: {type: string}
+        egress_allowed_by_source: {type: boolean, default: false}
+      description: Never include prompt/messages/text fields; they are rejected with 400.
+    DecideResponse:
+      type: object
+      properties:
+        backend: {type: string, enum: [local, cloud]}
+        model: {type: string}
+        allow_egress: {type: boolean}
+        redact_fields: {type: array, items: {type: string}}
+        reversible_redact: {type: boolean}
+        token_cap: {type: integer}
+        audit_tags: {type: object}
+        reason: {type: string}
+        decision_id: {type: string, format: uuid}
+    AuditRecord:
+      type: object
+      properties:
+        decision_id: {type: string, format: uuid}
+        created_at: {type: string, format: date-time}
+        user_id: {type: string}
+        dept: {type: string}
+        role: {type: string}
+        task_type: {type: string}
+        data_level: {type: string}
+        latency_sla: {type: string}
+        backend: {type: string}
+        model: {type: string}
+        allow_egress: {type: boolean}
+        redact_fields: {type: array, items: {type: string}}
+        token_cap: {type: integer}
+        reason: {type: string}
+        audit_tags: {type: object}
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: {type: string}
+            message: {type: string}
+            trace_id: {type: string}

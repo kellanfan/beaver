@@ -1,0 +1,61 @@
+services:
+  beaver:
+    build: .
+    environment:
+      BEAVER_LISTEN_ADDR: ":8080"
+      BEAVER_OPA_URL: "http://opa:8181"
+      BEAVER_OPA_POLICY_PATH: "data/beaver/decide"
+      BEAVER_OPA_TIMEOUT_MS: "800"
+      BEAVER_PG_DSN: "postgres://beaver:beaver@postgres:5432/beaver?sslmode=disable"
+      BEAVER_REDIS_ADDR: "redis:6379"
+      BEAVER_DEFAULT_TOKEN_CAP: "4096"
+      BEAVER_FAIL_MODE: "${BEAVER_FAIL_MODE:-open}"
+      BEAVER_LOG_LEVEL: "info"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opa:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: beaver
+      POSTGRES_PASSWORD: beaver
+      POSTGRES_DB: beaver
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beaver"]
+      interval: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  opa:
+    image: openpolicyagent/opa:1.23.2-static
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "/policies/decide.rego"
+    volumes:
+      - ./policies/decide.rego:/policies/decide.rego:ro
+    ports:
+      - "8181:8181"
+
+volumes:
+  pgdata:

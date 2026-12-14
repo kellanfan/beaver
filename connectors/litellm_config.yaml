@@ -1,0 +1,9 @@
+# Sample LiteLLM config with Beaver callback.
+model_list:
+  - model_name: auto
+    litellm_params:
+      model: gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+callbacks:
+  - connectors.litellm_callback.policy_logger

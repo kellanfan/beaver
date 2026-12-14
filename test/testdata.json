@@ -1,0 +1,10 @@
+{
+  "subject": {"user_id": "u1", "dept": "eng", "role": "dev"},
+  "task_type": "chat",
+  "data_level": "internal",
+  "model_hint": "",
+  "budget_left": 10,
+  "latency_sla": "interactive",
+  "useful_hint": "",
+  "egress_allowed_by_source": true
+}
